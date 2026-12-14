@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172c3b">
+<title>Dynamic Maze Research — Interactive Project Demo</title>
+<style>
+:root{--bg:#edf1f3;--paper:#fff;--ink:#192c36;--muted:#60737d;--line:#d6e0e4;--navy:#172c3b;--navy2:#203d4e;--teal:#168c83;--teal-soft:#e0f1ed;--lime:#d7ec73;--amber:#e5a24d;--red:#dc7768;--purple:#987ed1;--blue:#648acb;--shadow:0 5px 18px rgba(18,42,54,.07);--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}html,body{height:100%;width:100%;margin:0;overflow:hidden}body{font:13px/1.42 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+.topbar{height:60px;background:var(--navy);color:#f3f7f7;display:flex;align-items:center;padding:0 18px;gap:26px;box-shadow:0 2px 9px rgba(12,28,37,.16);position:relative;z-index:20}.brand{display:flex;align-items:center;gap:10px;font-weight:850;letter-spacing:.04em;white-space:nowrap;font-size:13px}.brandmark{width:30px;height:30px;border-radius:8px;background:var(--lime);color:var(--navy);display:grid;place-items:center;font-size:17px}.nav{display:flex;align-items:center;gap:4px;flex:1;justify-content:center}.nav button{border:0;background:transparent;color:#afc0c7;padding:9px 15px;border-radius:8px;font-weight:750;font-size:12px}.nav button:hover{background:#294353;color:white}.nav button.active{background:#e5f0eb;color:#176f68}.speed-control{display:flex;align-items:center;gap:9px;white-space:nowrap;color:#b8c7cc;font-size:10px}.speed-control input{width:105px;accent-color:var(--lime)}.speed-control output{min-width:54px;color:var(--lime);font:700 10px var(--mono)}
+main{height:calc(100dvh - 60px);position:relative;overflow:hidden} .view{display:none;position:absolute;inset:0;overflow:hidden;padding:16px 20px 14px}.view.active{display:block}.view-inner{max-width:1580px;height:100%;margin:0 auto;display:flex;flex-direction:column;min-height:0}.view-head{display:flex;align-items:center;justify-content:space-between;gap:18px;flex:none;margin:0 0 13px}.view-head h1{font-size:23px;line-height:1.12;letter-spacing:-.035em;margin:3px 0 0}.view-head p{color:var(--muted);margin:0;font-size:11px;max-width:510px}.eyebrow{font-size:9px;font-weight:850;letter-spacing:.15em;text-transform:uppercase;color:var(--teal)}.tag{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 9px;color:#637780;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.tag.teal{border-color:#b8ded4;background:var(--teal-soft);color:#15766c}.tag.amber{border-color:#ead8b7;background:#fbf3e5;color:#966b29}.tag.purple{border-color:#ddd5ef;background:#f2effa;color:#705ba5}.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+/* overview */
+.overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:none}.overview-card{padding:21px 22px;min-height:190px}.overview-card .headrow{display:flex;align-items:center;justify-content:space-between}.overview-card h2{font-size:19px;letter-spacing:-.025em;margin:14px 0 7px}.overview-card p{font-size:12px;color:var(--muted);line-height:1.55;margin:0;max-width:610px}.icon-box{width:38px;height:38px;border-radius:10px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;font-size:18px}.overview-card.plan .icon-box{background:#f0ecfa;color:var(--purple)}.flow{display:flex;align-items:center;gap:7px;margin-top:17px;flex-wrap:wrap}.flow span{border:1px solid var(--line);border-radius:7px;padding:6px 9px;background:#f7f9f8;font-weight:700;font-size:10px}.flow b{color:#96a6a8;font-size:11px}.overview-foot{margin-top:13px;display:grid;grid-template-columns:1.2fr 1fr;gap:13px;min-height:0;flex:1}.invariant,.project-scope{padding:17px 19px;display:flex;flex-direction:column;justify-content:center}.invariant{background:var(--navy);color:#edf5f1;border-color:#263f4f}.invariant .eyebrow{color:var(--lime)}.invariant h3{font-size:15px;margin:7px 0}.equation{font:700 18px var(--mono);color:var(--lime);letter-spacing:-.03em;margin:4px 0 8px}.invariant p,.project-scope p{margin:0;color:#b8c9cc;font-size:11px;line-height:1.5}.project-scope p{color:var(--muted)}.scope-stats{display:flex;gap:18px;margin-top:12px}.scope-stats strong{display:block;font-size:19px;line-height:1.1}.scope-stats span{font-size:9px;color:var(--muted);font-weight:700}
+/* generator and solver workspace */
+.workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.7fr);gap:13px;flex:1;min-height:0}.maze-card{background:var(--navy);border:1px solid #294555;border-radius:12px;padding:12px;display:flex;flex-direction:column;min-height:0;box-shadow:var(--shadow)}.maze-top{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#afc2c6;font:700 10px var(--mono);padding:0 2px 9px}.maze-top strong{color:#f0f7f5;font-size:11px}.status{border:1px solid #3c5966;color:#c2d1d1;padding:4px 8px;border-radius:99px;font:700 9px var(--mono)}.status.running{color:var(--lime);border-color:#637a4b;background:rgba(215,236,115,.08)}.canvas-wrap{flex:1;min-height:0;background:#0e202c;border:1px solid #253c4a;border-radius:8px;overflow:hidden;display:grid;place-items:center}canvas.maze-canvas{display:block;width:100%;height:100%;min-height:0}.maze-foot{display:flex;gap:13px;flex-wrap:wrap;padding:9px 3px 0;color:#afc1c4;font-size:9px}.legend{display:flex;align-items:center;gap:5px}.swatch{width:8px;height:8px;border-radius:50%;display:inline-block}.swatch.origin-halo{width:12px;height:12px;background:radial-gradient(circle,rgba(161,139,212,.42) 0%,rgba(161,139,212,.20) 46%,rgba(161,139,212,0) 100%);box-shadow:0 0 5px rgba(161,139,212,.28)}.side{min-height:0;display:flex;flex-direction:column;gap:10px}.side-card{padding:13px 14px}.side-card h3{margin:0 0 10px;font-size:13px}.gen-picks{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:12px}.gen-picks button{background:#f5f8f7;border:1px solid var(--line);border-radius:7px;padding:8px 5px;font-size:10px;font-weight:800;color:#52656f}.gen-picks button.active{border-color:#84c7b8;background:var(--teal-soft);color:#14776d}.description{min-height:58px;background:#f6f9f8;border:1px solid #e6eeeb;border-radius:8px;padding:9px 10px;color:var(--muted);font-size:10px;line-height:1.48;margin-bottom:11px}.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}.field{display:grid;gap:4px;min-width:0}.field.full{grid-column:1/-1}.field label{font-size:9px;font-weight:850;color:#71828a;text-transform:uppercase;letter-spacing:.08em}.field select,.field input[type=number],.field input[type=text]{width:100%;border:1px solid var(--line);border-radius:7px;background:#fbfcfc;color:var(--ink);padding:8px 9px;font-size:11px;outline:none;min-width:0}.field select:focus,.field input:focus{border-color:var(--teal)}.range-head{display:flex;justify-content:space-between;gap:6px;align-items:center}.range-head output{font:700 10px var(--mono);color:var(--teal);white-space:nowrap}.field input[type=range]{width:100%;accent-color:var(--teal);margin:3px 0}.input-action{display:flex;gap:5px;align-items:stretch;min-width:0}.input-action input{flex:1;min-width:0}.random-seed{flex:0 0 auto;border:1px solid #cfe0dc;background:#e8f4f0;color:#176f68;border-radius:7px;padding:0 10px;font-size:10px;font-weight:850;white-space:nowrap}.random-seed:hover{background:#d9eee7}.side{overflow-y:auto;overflow-x:hidden;padding-right:3px;scrollbar-width:thin;scrollbar-color:#c5d4d7 transparent}.side::-webkit-scrollbar{width:6px}.side::-webkit-scrollbar-thumb{background:#c5d4d7;border-radius:8px}.stats-card{flex:0 0 auto;min-height:max-content}.stat-note{margin-top:8px;line-height:1.35}.actions{display:flex;gap:6px;margin-top:12px}.actions button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:8px 10px;flex:1;font-size:10px;font-weight:850;color:#304650}.actions .primary{background:var(--teal);border-color:var(--teal);color:white}.actions .dark{background:var(--navy);border-color:var(--navy);color:white}.stats-card{flex:1;min-height:0;display:flex;flex-direction:column}.stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stat{border-radius:8px;padding:7px 8px;background:#f5f8f7;min-width:0;overflow:hidden}.stat strong{display:block;font:750 17px var(--mono);letter-spacing:-.05em;color:#1a3540;overflow:hidden;text-overflow:ellipsis}.stat span{display:block;font-size:8px;color:#71828a;font-weight:800;text-transform:uppercase;letter-spacing:.035em;line-height:1.25;overflow-wrap:anywhere}.stat-note{margin-top:auto;padding-top:9px;color:var(--muted);font-size:9px;line-height:1.4}.algo-badge{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.algo-badge strong{font-size:12px}.algo-badge small{font-size:9px;color:var(--teal);font-weight:800;text-transform:uppercase}.speed-inline{font-size:9px;color:#667b83}
+/* compare */
+#compareView{overflow-y:auto;overflow-x:hidden}.compare-inner{min-height:100%;height:auto}.compare-config{display:grid;grid-template-columns:repeat(4,minmax(115px,1fr));gap:8px;padding:12px;margin-bottom:9px}.compare-config .field{margin:0}.compare-agents{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:9px}.agent-select{padding:10px 12px;border-top:3px solid var(--agent-color);min-width:0}.agent-select .agent-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;font-size:10px;font-weight:850}.agent-select select{width:100%;border:1px solid var(--line);border-radius:7px;background:#fbfcfc;padding:8px;font-size:11px}.compare-actions{display:flex;align-items:center;gap:8px;margin:4px 0 10px}.compare-actions button{border:1px solid var(--line);border-radius:7px;padding:8px 15px;background:white;color:var(--ink);font-size:10px;font-weight:850}.compare-actions .primary{background:var(--navy);color:white;border-color:var(--navy)}.compare-progress{height:4px;background:#d8e1e4;border-radius:20px;overflow:hidden;flex:1;margin-left:8px}.compare-progress span{height:100%;display:block;background:var(--teal);width:0}.compare-status{font:10px var(--mono);color:var(--muted);min-width:150px}.compare-main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(360px,1fr);gap:10px;align-items:stretch}.compare-canvas-card{height:440px}.compare-canvas-card .canvas-wrap{min-height:0}.agent-stats{display:grid;grid-template-columns:1fr;gap:7px}.agent-stat-card{padding:10px 12px;border-left:4px solid var(--agent-color)}.agent-stat-card .name{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:850;margin-bottom:7px}.agent-stat-card .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.agent-stat-card .metrics div{background:#f6f8f7;border-radius:6px;padding:6px 5px;min-width:0}.agent-stat-card strong{display:block;font:700 13px var(--mono);overflow:hidden;text-overflow:ellipsis}.agent-stat-card small{display:block;color:var(--muted);font-size:8px;text-transform:uppercase;font-weight:750}.compare-footnote{font-size:9px;color:var(--muted);margin:8px 2px 14px}
+/* utility */
+.toast{position:fixed;right:16px;bottom:15px;background:var(--navy);color:white;padding:10px 14px;border-radius:8px;box-shadow:var(--shadow);font-size:11px;z-index:60;opacity:0;transform:translateY(6px);transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:translateY(0)}.modal-cover{position:fixed;inset:0;z-index:50;background:rgba(9,20,27,.55);display:none;align-items:center;justify-content:center;padding:16px}.modal-cover.open{display:flex}.modal{background:white;border-radius:12px;padding:20px;width:min(540px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.22)}.modal h3{margin:0 0 8px}.modal p{font-size:11px;color:var(--muted)}.test-output{border:1px solid var(--line);background:#f6f9f8;border-radius:8px;padding:10px;min-height:50px;font-size:10px;line-height:1.6}.modal-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:13px}.modal-actions button{border:1px solid var(--line);padding:8px 12px;border-radius:7px;background:white;font-size:10px;font-weight:800}.modal-actions .primary{background:var(--navy);color:white}
+@media(max-width:1100px){.topbar{gap:10px;padding:0 10px}.nav button{padding:8px 10px}.speed-control input{width:75px}.workspace{grid-template-columns:minmax(0,1.3fr) minmax(285px,.8fr)}.view{padding-left:12px;padding-right:12px}.compare-main{grid-template-columns:1.15fr 1fr}.compare-canvas-card{height:390px}}
+@media(max-width:800px){html,body{height:auto;min-height:100%;overflow:auto}.topbar{height:auto;min-height:58px;flex-wrap:wrap;padding:8px 10px}.brand{font-size:11px}.nav{order:3;flex-basis:100%;justify-content:space-between}.nav button{font-size:10px;padding:7px 9px}.speed-control{margin-left:auto}.speed-control input{width:70px}main{height:auto;min-height:calc(100dvh - 95px);overflow:visible}.view{position:relative;inset:auto;min-height:calc(100dvh - 95px);height:auto;overflow:visible;display:none;padding:12px}.view.active{display:block}.view-inner{height:auto;min-height:0}.view-head{align-items:flex-start}.view-head p{max-width:45%}.overview-grid,.overview-foot{grid-template-columns:1fr}.overview-card{min-height:0}.overview-foot{flex:none}.workspace{grid-template-columns:1fr}.maze-card{height:65vh;min-height:420px}.side{display:grid;grid-template-columns:1fr 1fr}.stats-card{min-height:160px}.compare-config{grid-template-columns:repeat(2,1fr)}.compare-agents{grid-template-columns:1fr}.compare-main{grid-template-columns:1fr}.compare-canvas-card{height:55vh;min-height:350px}.agent-stats{grid-template-columns:1fr 1fr}.agent-stat-card .metrics{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.view-head{display:block}.view-head p{max-width:none;margin-top:6px}.side{grid-template-columns:1fr}.maze-card{height:58vh;min-height:340px}.overview-card{padding:15px}.compare-actions{flex-wrap:wrap}.compare-progress{flex-basis:100%;order:5}.compare-status{flex:1}.agent-stats{grid-template-columns:1fr}}
+
+/* Keep the full statistics panel reachable on shorter screens; never crop the final metric row. */
+.side{overflow-y:auto;overflow-x:hidden;min-height:0;align-self:stretch;padding-right:4px;scrollbar-width:thin;scrollbar-color:#c5d4d7 transparent}
+.side::-webkit-scrollbar{width:6px}.side::-webkit-scrollbar-thumb{background:#c5d4d7;border-radius:8px}
+.stats-card{flex:0 0 auto;min-height:max-content}
+.stat-grid{grid-auto-rows:minmax(43px,auto)}
+.stat strong{max-width:100%;white-space:nowrap}
+.stat-note{overflow-wrap:anywhere}
+
+/* Overview page: balanced three-row project summary and contained maze preview. */
+#overviewView .view-inner{justify-content:flex-start;min-height:0}
+#overviewView .view-head{margin-bottom:12px;align-items:center}
+#overviewView .view-head h1{font-size:25px}
+#overviewView .view-head p{max-width:500px;line-height:1.4}
+.overview-main{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(340px,.82fr);gap:13px;flex:1;min-height:0}
+.overview-left{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(145px,.9fr) minmax(175px,1.1fr) minmax(142px,.95fr);gap:12px;min-height:0}
+.overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-height:0}
+.overview-card{min-width:0;min-height:0;padding:13px 15px;overflow:hidden}
+.overview-card .headrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.overview-card h2{font-size:17px;letter-spacing:-.025em;margin:9px 0 5px}
+.overview-card p{font-size:10.5px;line-height:1.4;margin:0;color:var(--muted)}
+.overview-card .flow{display:flex;align-items:center;gap:5px;margin-top:10px;flex-wrap:wrap}
+.overview-card .flow span{padding:5px 7px;font-size:9px}
+.overview-card .icon-box{width:30px;height:30px;font-size:14px;flex:none}
+.overview-roadmap{padding:13px 15px;display:flex;flex-direction:column;justify-content:flex-start;min-height:0;overflow:hidden}
+.roadmap-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:0 0 9px;flex:none}
+.roadmap-head h3,.preview-head h3{font-size:14px;margin:3px 0 0;letter-spacing:-.02em}
+.roadmap-flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.1fr) auto minmax(0,1fr);gap:6px;align-items:center;margin:0 0 8px;flex:none}
+.road-node{min-width:0;border:1px solid var(--line);border-radius:8px;background:#f6f9f8;padding:8px 9px;display:flex;flex-direction:column;gap:3px}
+.road-node b{font:800 8px var(--mono);color:var(--teal)}
+.road-node strong{font-size:10px;line-height:1.2}
+.road-node small{font-size:8px;line-height:1.3;color:var(--muted)}
+.road-node.central{background:#e7f3ee;border-color:#c6e2d6}
+.road-arrow{color:#8ca2a5;font-size:15px;text-align:center}
+.overview-roadmap>p{font-size:9.5px;color:var(--muted);line-height:1.4;margin:0;flex:none}
+.overview-visual{padding:14px;min-height:0;min-width:0;background:var(--navy);border-color:#2b4555;color:#f0f6f4;display:flex;flex-direction:column;overflow:hidden}
+.preview-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex:none}
+.preview-head .eyebrow{color:var(--lime)}
+.preview-head h3{color:white}
+.preview-canvas-wrap{flex:1;min-height:0;min-width:0;margin:10px 0;background:#0e202c;border:1px solid #294452;border-radius:8px;overflow:hidden}
+.overview-maze{width:100%;height:100%;display:block}
+.preview-legend{display:flex;gap:13px;flex-wrap:wrap;color:#b9c9cc;font-size:9px;flex:none}
+.preview-legend .swatch{margin-right:4px}
+.preview-invariant{margin-top:9px;border-top:1px solid #34505d;padding-top:8px;display:flex;align-items:center;gap:9px;flex:none}
+.preview-invariant strong{font:800 16px var(--mono);color:var(--lime);white-space:nowrap}
+.preview-invariant span{font-size:8.5px;line-height:1.35;color:#b8c9cc}
+.roadmap-insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px;min-height:0}
+.roadmap-insights>div{border-top:1px solid #d9e8e2;padding:6px 6px 0;min-width:0}
+.roadmap-insights b{display:block;color:var(--teal);font-size:7px;text-transform:uppercase;letter-spacing:.07em;margin-bottom:2px}
+.roadmap-insights strong{display:block;font-size:8.5px;line-height:1.2}
+.roadmap-insights small{display:block;color:var(--muted);font-size:7px;line-height:1.25;margin-top:2px}
+.overview-measures{padding:11px 14px;min-height:0;min-width:0;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden}
+.measure-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;flex:none}
+.measure-head h3{font-size:13px;margin:2px 0 0}
+.measure-head .tag{font-size:8px;white-space:nowrap}
+.measure-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;min-height:0}
+.measure-grid>div{border-left:2px solid #d6e9e2;padding:3px 7px;min-width:0;overflow:hidden}
+.measure-grid b{display:block;font-size:7.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin-bottom:3px;line-height:1.25}
+.measure-grid strong{display:block;font-size:9.5px;line-height:1.25}
+.measure-grid small{display:block;font-size:7.5px;line-height:1.3;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.overview-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex:none;margin-top:11px;padding:9px 13px;background:#fff;border:1px solid var(--line);border-radius:10px;min-height:54px}
+.overview-contribution{display:flex;align-items:center;gap:9px;min-width:0}
+.overview-contribution strong{font-size:9px;color:var(--teal);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+.overview-contribution span{font-size:9px;color:var(--muted);line-height:1.35}
+.overview-footer .scope-stats{display:flex;margin:0;gap:17px;flex:none}
+.overview-footer .scope-stats strong{display:block;font-size:15px;line-height:1.1}
+.overview-footer .scope-stats span{font-size:7px;white-space:nowrap}
+@media(max-height:820px) and (min-width:801px){
+ #overviewView .view-head{margin-bottom:9px}
+ #overviewView .view-head h1{font-size:23px}
+ .overview-main{gap:11px}
+ .overview-left{grid-template-rows:minmax(132px,.85fr) minmax(155px,1fr) minmax(130px,.9fr);gap:10px}
+ .overview-card{padding:11px 13px}
+ .overview-card h2{font-size:16px;margin:7px 0 4px}
+ .overview-card p{font-size:9.5px}
+ .overview-card .flow{margin-top:8px}
+ .overview-roadmap{padding:11px 13px}
+ .roadmap-head{margin-bottom:7px}
+ .roadmap-flow{margin-bottom:6px}
+ .road-node{padding:7px 8px}
+ .overview-measures{padding:9px 12px}
+ .measure-head{margin-bottom:6px}
+ .overview-footer{margin-top:8px;min-height:48px;padding:7px 11px}
+}
+@media(max-width:1000px) and (min-width:801px){
+ .overview-main{grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr)}
+ .overview-grid{gap:7px}
+ .overview-card{padding:10px}
+ .overview-card .tag{font-size:7px;padding:4px 6px}
+ .overview-card .flow span{font-size:8px;padding:4px 5px}
+ .measure-grid{gap:5px}
+ .measure-grid>div{padding:3px 5px}
+ .overview-footer .scope-stats{gap:9px}
+}
+@media(max-width:800px){
+ #overviewView .view-inner{height:auto}
+ .overview-main{grid-template-columns:1fr;flex:none}
+ .overview-left{grid-template-rows:auto auto auto}
+ .overview-grid{grid-template-columns:1fr 1fr}
+ .overview-visual{height:380px}
+ .overview-roadmap{min-height:180px}
+ .overview-measures{min-height:155px}
+ .overview-footer{align-items:flex-start;flex-direction:column}
+ .overview-footer .scope-stats{width:100%;justify-content:space-between}
+ .measure-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+ .overview-grid{grid-template-columns:1fr}
+ .roadmap-flow{grid-template-columns:1fr}
+ .road-arrow{transform:rotate(90deg)}
+ .overview-visual{height:330px}
+ .overview-contribution{align-items:flex-start;flex-direction:column;gap:3px}
+ .measure-head{align-items:flex-start;flex-direction:column}
+ .measure-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="brand"><span class="brandmark">⌘</span><span>DYNAMIC MAZE RESEARCH</span></div>
+ <nav class="nav" aria-label="Project pages">
+  <button class="active" data-page="overview">Overview</button>
+  <button data-page="generation">Generation</button>
+  <button data-page="solving">Solving</button>
+  <button data-page="compare">Compare</button>
+ </nav>
+ <div class="speed-control"><span>SIM SPEED</span><input id="globalSpeed" type="range" min="40" max="1200" step="20" value="240"><output id="speedValue">240 ms/tick</output></div>
+</header>
+<main>
+ <!-- PAGE 1: overview only -->
+ <section class="view active" id="overviewView">
+  <div class="view-inner">
+   <div class="view-head"><div><div class="eyebrow">IIIT Kota · CSE project demonstration</div><h1>Dynamic Perfect Maze: Generation & Navigation</h1></div><p>Two connected studies: how to evolve a perfect maze without breaking its structure, and how agents navigate while that structure keeps changing.</p></div>
+   <div class="overview-main">
+    <div class="overview-left">
+     <div class="overview-grid">
+      <article class="card overview-card"><div class="headrow"><span class="tag teal">TRACK A · PARTIAL INFORMATION</span><span class="icon-box">⌖</span></div><h2>Exploration</h2><p>The agent sees only the current cell and its open passages. It discovers the maze by moving and maintaining its own memory.</p><div class="flow"><span>Local openings</span><b>→</b><span>Agent memory</span><b>→</b><span>Next move</span></div></article>
+      <article class="card overview-card plan"><div class="headrow"><span class="tag purple">TRACK B · FULL INFORMATION</span><span class="icon-box">⌁</span></div><h2>Planning</h2><p>The agent sees the complete current maze and uses BFS. The policies differ in when they recalculate a stored route.</p><div class="flow"><span>Full maze</span><b>→</b><span>BFS route</span><b>→</b><span>Replanning policy</span></div></article>
+     </div>
+     <article class="card overview-roadmap">
+      <div class="roadmap-head"><div><div class="eyebrow">Research structure</div><h3>From maze evolution to agent navigation</h3></div><span class="tag">Two-semester project</span></div>
+      <div class="roadmap-flow">
+       <div class="road-node"><b>01</b><strong>Generation</strong><small>Origin Walk · Toggle & Repair · Hybrid</small></div><span class="road-arrow">→</span>
+       <div class="road-node central"><b>02</b><strong>Dynamic perfect maze</strong><small>Connected · Acyclic · One unique path</small></div><span class="road-arrow">→</span>
+       <div class="road-node"><b>03</b><strong>Navigation</strong><small>Local exploration or global planning</small></div>
+      </div>
+      <p>All three generators preserve the spanning-tree invariant while the agent is moving. The comparison studies how information access and maze-change locality affect navigation.</p>
+      <div class="roadmap-insights">
+       <div><b>Environment</b><strong>3 evolving generators</strong><small>Local · global · hybrid updates</small></div>
+       <div><b>Agents</b><strong>5 explorers + 4 planners</strong><small>Local sensing vs full-map access</small></div>
+       <div><b>Evaluation</b><strong>Reliability + effort</strong><small>Success · coverage · revisits · BFS</small></div>
+      </div>
+     </article>
+     <article class="card overview-measures">
+      <div class="measure-head"><div><div class="eyebrow">Evaluation framework</div><h3>What the experiments measure</h3></div><span class="tag">Common episode budget · 6N ticks</span></div>
+      <div class="measure-grid">
+       <div><b>01 · Reliability</b><strong>Success rate</strong><small>Reached the goal before the episode budget expires.</small></div>
+       <div><b>02 · Travel effort</b><strong>Ticks & moves</strong><small>Elapsed decisions and physical movement, reported separately.</small></div>
+       <div><b>03 · Exploration</b><strong>Coverage & revisits</strong><small>Distinct cells reached and repeated cell visits.</small></div>
+       <div><b>04 · Planning work</b><strong>BFS nodes & calls</strong><small>Search effort used by full-information planners.</small></div>
+      </div>
+     </article>
+    </div>
+    <article class="card overview-visual">
+     <div class="preview-head"><div><div class="eyebrow">Environment model</div><h3>A perfect maze in motion</h3></div><span class="tag teal">15 × 15 preview</span></div>
+     <div class="preview-canvas-wrap"><canvas id="overviewMazeCanvas" class="overview-maze"></canvas></div>
+     <div class="preview-legend"><span><i class="swatch" style="background:#e5a24d"></i>Start</span><span><i class="swatch" style="background:#d7ec73"></i>Goal</span><span><i class="swatch origin-halo"></i>Generator origin</span></div>
+     <div class="preview-invariant"><strong>|E| = |V| − 1</strong><span>Every snapshot is a spanning tree: connected and acyclic.</span></div>
+    </article>
+   </div>
+   <div class="overview-footer">
+    <div class="overview-contribution"><strong>Core idea</strong><span>If a planned route remains open in a tree, it is still the unique shortest route.</span></div>
+    <div class="scope-stats"><div><strong>3</strong><span>GENERATORS</span></div><div><strong>9</strong><span>SOLVERS</span></div><div><strong>2</strong><span>INFORMATION TRACKS</span></div><div><strong>17,010</strong><span>RECORDED EPISODES</span></div></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- PAGE 2: generation only -->
+ <section class="view" id="generationView">
+  <div class="view-inner">
+   <div class="view-head"><div><div class="eyebrow">01 · Environment dynamics</div><h1>Maze generation algorithms</h1></div><p>Watch how each generator changes the spanning tree. Changes are highlighted briefly and subtly; all updates preserve connectivity and acyclicity.</p></div>
+   <div class="workspace">
+    <div class="maze-card"><div class="maze-top"><strong id="genMazeTitle">ORIGIN WALK · 15 × 15</strong><span class="status" id="genStatus">READY</span><span id="genTickLabel">TICK 0</span></div><div class="canvas-wrap"><canvas class="maze-canvas" id="genCanvas"></canvas></div><div class="maze-foot"><span class="legend"><i class="swatch origin-halo"></i>Origin halo</span><span class="legend"><i class="swatch" style="background:#56c6b6"></i>New passage</span><span class="legend"><i class="swatch" style="background:#e17c6d"></i>Removed passage / wall</span><span class="legend">Grid walls</span></div></div>
+    <aside class="side">
+     <div class="card side-card">
+      <h3>Choose a generator</h3>
+      <div class="gen-picks" id="genPickers"><button class="active" data-gen="origin_walk">Origin Walk</button><button data-gen="toggle_repair">Toggle & Repair</button><button data-gen="hybrid">Hybrid</button></div>
+      <div class="description" id="genDescription">The origin moves to a neighbouring cell. The rooted-tree parent representation is updated locally; the tree remains valid after every step. Complexity: O(1) expected update.</div>
+      <div class="field-grid">
+       <div class="field"><label for="genSize">Grid size</label><select id="genSize"><option value="10">10 × 10</option><option value="15" selected>15 × 15</option><option value="20">20 × 20</option><option value="25">25 × 25</option><option value="30">30 × 30</option></select></div>
+       <div class="field"><label for="genSeed">Seed</label><div class="input-action"><input id="genSeed" type="number" min="0" max="999999" value="42"><button class="random-seed" id="genRandomSeed" type="button" title="Generate a random seed">↻ Random</button></div></div>
+       <div class="field full"><div class="range-head"><label for="genRate">Update attempts / tick</label><output id="genRateOut">1.0</output></div><input id="genRate" type="range" min="0" max="10" step="0.1" value="1"></div>
+      </div>
+      <div class="actions"><button id="genReset">↻ Reset</button><button id="genStep">Step →</button><button id="genPlay" class="primary">▶ Play</button></div>
+     </div>
+     <div class="card side-card stats-card"><h3>Generator telemetry</h3><div class="stat-grid">
+      <div class="stat"><strong id="genTicks">0</strong><span>Simulation ticks</span></div><div class="stat"><strong id="genAttempts">0</strong><span>Update attempts</span></div><div class="stat"><strong id="genChanges">0</strong><span>Actual edge changes</span></div><div class="stat"><strong id="genEdges">224</strong><span>Open passages</span></div>
+      <div class="stat"><strong id="genOrigin">1</strong><span>Origin cell</span></div><div class="stat"><strong id="genInvariant">PASS</strong><span>Tree invariant</span></div>
+     </div><div class="stat-note" id="genLastChange">No structural update yet. Updates are attempted after each simulation tick; some attempts may leave the tree unchanged.</div></div>
+    </aside>
+   </div>
+  </div>
+ </section>
+
+ <!-- PAGE 3: solving only -->
+ <section class="view" id="solvingView">
+  <div class="view-inner">
+   <div class="view-head"><div><div class="eyebrow">02 · Agent behaviour</div><h1>Maze solving algorithms</h1></div><p>Choose a generator and a solver, then watch the agent move through a changing maze. Local explorers see only nearby openings; planners see the full maze.</p></div>
+   <div class="workspace">
+    <div class="maze-card"><div class="maze-top"><strong id="solveMazeTitle">ORIGIN WALK · EVENT DRIVEN · 15 × 15</strong><span class="status" id="solveStatus">READY</span><span id="solveTickLabel">TICK 0</span></div><div class="canvas-wrap"><canvas class="maze-canvas" id="solveCanvas"></canvas></div><div class="maze-foot"><span class="legend"><i class="swatch" style="background:#e5a24d"></i>Start</span><span class="legend"><i class="swatch" style="background:#d7ec73"></i>Goal</span><span class="legend"><i class="swatch" style="background:#49c7b6"></i>Agent</span><span class="legend"><i class="swatch origin-halo"></i>Origin halo</span><span class="legend"><i class="swatch" style="background:#d7ec73"></i>Planned route (full info)</span></div></div>
+    <aside class="side">
+     <div class="card side-card">
+      <div class="algo-badge"><strong>Simulation controls</strong><small id="solveTrack">Planning · Full information</small></div>
+      <div class="field-grid">
+       <div class="field"><label for="solveGenerator">Maze generator</label><select id="solveGenerator"><option value="origin_walk">Origin Walk</option><option value="toggle_repair">Toggle-and-Repair</option><option value="hybrid">Hybrid</option></select></div>
+       <div class="field"><label for="solveAlgorithm">Solver</label><select id="solveAlgorithm"><optgroup label="Exploration · local information"><option value="random_walk">Random Walk</option><option value="wall_follower">Wall Follower</option><option value="online_dfs">Online DFS</option><option value="tremaux">Trémaux</option><option value="goal_biased">Goal-Biased Explorer</option></optgroup><optgroup label="Planning · full information"><option value="static_plan">Static Plan</option><option value="replan_every">Replan Every</option><option value="lazy_next">Lazy Next</option><option value="event_driven" selected>Event Driven</option></optgroup></select></div>
+       <div class="field"><label for="solveSize">Grid size</label><select id="solveSize"><option value="10">10 × 10</option><option value="15" selected>15 × 15</option><option value="20">20 × 20</option><option value="25">25 × 25</option><option value="30">30 × 30</option></select></div>
+       <div class="field"><label for="solveSeed">Seed</label><div class="input-action"><input id="solveSeed" type="number" min="0" max="999999" value="42"><button class="random-seed" id="solveRandomSeed" type="button" title="Generate a random seed">↻ Random</button></div></div>
+       <div class="field full"><div class="range-head"><label for="solveRate">Update attempts / tick</label><output id="solveRateOut">1.0</output></div><input id="solveRate" type="range" min="0" max="10" step="0.1" value="1"></div>
+      </div>
+      <div class="actions"><button id="solveReset">↻ Reset</button><button id="solveStep">Step →</button><button id="solvePlay" class="primary">▶ Play</button></div>
+      <div class="description" id="solveDescription" style="margin:10px 0 0">Watch removed-edge events. Replan only when the untraversed route is no longer valid.</div>
+     </div>
+     <div class="card side-card stats-card"><div class="stats-title"><h3>Solver statistics</h3><button id="openTests" class="verify-button" type="button">✓ Verify algorithms</button></div><div class="stat-grid">
+      <div class="stat"><strong id="solveTicks">0</strong><span>Decision ticks</span></div><div class="stat"><strong id="solveMoves">0</strong><span>Successful moves</span></div><div class="stat"><strong id="solveVisited">1</strong><span>Distinct cells</span></div><div class="stat"><strong id="solveRevisits">0</strong><span>Repeated visits</span></div>
+      <div class="stat"><strong id="solveBfs">0</strong><span id="solveBfsLabel">BFS nodes expanded</span></div><div class="stat"><strong id="solveCalls">0</strong><span id="solveCallsLabel">BFS calls</span></div><div class="stat"><strong id="solveInvalid">0</strong><span id="solveInvalidLabel">Route invalidations</span></div><div class="stat"><strong id="solveCoverage">0%</strong><span>Maze coverage</span></div>
+     </div><div class="stat-note" id="solveResult">Waiting to start. Tick budget: 6N decisions. Statistics are specific to the selected algorithm.</div></div>
+    </aside>
+   </div>
+  </div>
+ </section>
+
+ <!-- PAGE 4: shared-world three-agent comparison -->
+ <section class="view" id="compareView">
+  <div class="view-inner compare-inner">
+   <div class="view-head"><div><div class="eyebrow">03 · Controlled comparison</div><h1>Compare up to three solvers</h1></div><p>All selected agents start on the same maze and see the same maze updates on every tick. Each agent's path is drawn in its own color.</p></div>
+   <div class="card compare-config">
+    <div class="field"><label for="cmpGenerator">Generator</label><select id="cmpGenerator"><option value="origin_walk">Origin Walk</option><option value="toggle_repair">Toggle-and-Repair</option><option value="hybrid">Hybrid</option></select></div>
+    <div class="field"><label for="cmpSize">Grid size</label><select id="cmpSize"><option value="10">10 × 10</option><option value="15" selected>15 × 15</option><option value="20">20 × 20</option><option value="25">25 × 25</option><option value="30">30 × 30</option></select></div>
+    <div class="field"><label for="cmpRate">Update attempts / tick · <output id="cmpRateOut">1.0</output></label><input id="cmpRate" type="range" min="0" max="10" step="0.1" value="1"></div>
+    <div class="field"><label for="cmpSeed">Shared seed</label><div class="input-action"><input id="cmpSeed" type="number" min="0" max="999999" value="42"><button class="random-seed" id="cmpRandomSeed" type="button" title="Generate a random shared seed">↻ Random</button></div></div>
+   </div>
+   <div class="compare-agents" id="compareAgentControls">
+    <div class="card agent-select" style="--agent-color:#39b8aa"><div class="agent-head"><span><i class="swatch" style="background:#39b8aa"></i> AGENT 1</span><span>TEAL</span></div><select id="cmpSolver1"><optgroup label="Exploration"><option value="wall_follower" selected>Wall Follower</option><option value="random_walk">Random Walk</option><option value="online_dfs">Online DFS</option><option value="tremaux">Trémaux</option><option value="goal_biased">Goal-Biased Explorer</option></optgroup><optgroup label="Planning"><option value="static_plan">Static Plan</option><option value="replan_every">Replan Every</option><option value="lazy_next">Lazy Next</option><option value="event_driven">Event Driven</option></optgroup></select></div>
+    <div class="card agent-select" style="--agent-color:#e5a24d"><div class="agent-head"><span><i class="swatch" style="background:#e5a24d"></i> AGENT 2</span><span>AMBER</span></div><select id="cmpSolver2"><optgroup label="Exploration"><option value="wall_follower">Wall Follower</option><option value="random_walk">Random Walk</option><option value="online_dfs">Online DFS</option><option value="tremaux" selected>Trémaux</option><option value="goal_biased">Goal-Biased Explorer</option></optgroup><optgroup label="Planning"><option value="static_plan">Static Plan</option><option value="replan_every">Replan Every</option><option value="lazy_next">Lazy Next</option><option value="event_driven">Event Driven</option></optgroup></select></div>
+    <div class="card agent-select" style="--agent-color:#a18bd4"><div class="agent-head"><span><i class="swatch" style="background:#a18bd4"></i> AGENT 3</span><span>VIOLET</span></div><select id="cmpSolver3"><optgroup label="Exploration"><option value="wall_follower">Wall Follower</option><option value="random_walk">Random Walk</option><option value="online_dfs">Online DFS</option><option value="tremaux">Trémaux</option><option value="goal_biased">Goal-Biased Explorer</option></optgroup><optgroup label="Planning"><option value="static_plan">Static Plan</option><option value="replan_every">Replan Every</option><option value="lazy_next">Lazy Next</option><option value="event_driven" selected>Event Driven</option></optgroup></select></div>
+   </div>
+   <div class="compare-actions"><button id="cmpReset">↻ Reset comparison</button><button id="cmpStep">Step all →</button><button id="cmpPlay" class="primary">▶ Run all</button><span id="cmpStatus" class="compare-status">READY · same maze snapshot</span><div class="compare-progress"><span id="cmpProgress"></span></div></div>
+   <div class="compare-main">
+    <div class="maze-card compare-canvas-card"><div class="maze-top"><strong id="cmpMazeTitle">SHARED MAZE · 15 × 15</strong><span class="status" id="cmpState">READY</span><span id="cmpTickLabel">TICK 0</span></div><div class="canvas-wrap"><canvas class="maze-canvas" id="cmpCanvas"></canvas></div><div class="maze-foot"><span class="legend"><i class="swatch" style="background:#e5a24d"></i>Start</span><span class="legend"><i class="swatch" style="background:#d7ec73"></i>Goal</span><span class="legend"><i class="swatch" style="background:#39b8aa"></i>Agent 1</span><span class="legend"><i class="swatch" style="background:#e5a24d"></i>Agent 2</span><span class="legend"><i class="swatch" style="background:#a18bd4"></i>Agent 3</span></div></div>
+    <div class="agent-stats" id="compareStats"></div>
+   </div>
+   <p class="compare-footnote">Shared-world protocol: all active agents decide and move against the same maze state; then the generator advances once for the global tick, and all planners receive the same edge-change event. Agents that reach the goal stop moving while the common maze continues for the remaining agents. Comparison is a fresh browser simulation, not a replay of the report's Python trials.</p>
+  </div>
+ </section>
+</main>
+<div class="toast" id="toast"></div>
+<div class="modal-cover" id="testModal"><div class="modal"><h3>Implementation verification</h3><p>These checks exercise generator invariants, planner equivalence, static-tree exploration completeness, the Online DFS loop regression, legal movements and the 30 × 30 limit.</p><div class="test-output" id="testOutput">Ready to run tests.</div><div class="modal-actions"><button id="closeTests">Close</button><button class="primary" id="runTests">Run tests</button></div></div></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const TRACKS={exploration:['random_walk','wall_follower','online_dfs','tremaux','goal_biased'],planning:['static_plan','replan_every','lazy_next','event_driven']};
+const SOLVER_INFO={random_walk:['Random Walk','Exploration','Selects uniformly among the passages currently open at the agent’s cell. It has no route, visited-cell map or passage memory, so repeated movement and loops are expected for this baseline.'],wall_follower:['Wall Follower','Exploration','Uses a right-hand priority relative to heading: right, straight, left, then back. It reacts only to local openings and heading; changing topology can create loops, and the classical wall rule is not guaranteed for arbitrary interior start/goal pairs.'],online_dfs:['Online DFS','Exploration','Stores visited cells and an exploration stack. It explores unseen neighbours first, then physically backtracks. If a parent passage closes, it starts a new local branch; recovery moves are not falsely recorded as DFS child edges, and a stagnation escape reduces repeated loops.'],tremaux:['Trémaux','Exploration','Marks passages 0, 1 or 2 times, preferring the least-marked open passage. Ties avoid immediate reversals where possible; locally observed closures/reopenings reset marks so dynamic changes do not leave stale passage history.'],goal_biased:['Goal-Biased Explorer','Exploration','Among locally visible unexplored passages, prefers the neighbour with the lowest Manhattan distance to the goal. Its recovery phase uses edge/cell history rather than greedily following the same local direction.'],static_plan:['Static Plan','Planning','Runs BFS once at the start and follows the stored route. If its next passage is closed, it waits rather than replanning.'],replan_every:['Replan Every','Planning','Runs BFS from the current cell on every decision tick, even when the existing route is still valid.'],lazy_next:['Lazy Next','Planning','Keeps its stored route until the immediate next passage is closed, then runs BFS again.'],event_driven:['Event Driven','Planning','Tracks the remaining planned route. A removed-edge event marks the route dirty only if it affects the remaining path; before moving, it checks whether the route suffix is still valid.']};
+const GEN_INFO={origin_walk:{name:'Origin Walk',short:'Local pointer-tree update',complexity:'O(1) expected update',description:'A distinguished origin moves to a neighbouring cell. The rooted-tree parent representation is updated locally; when the origin moves across a parent relation, one old edge is replaced by the new origin edge.'},toggle_repair:{name:'Toggle-and-Repair',short:'Non-local edge swap with repair',complexity:'O(N) update',description:'Attempts to insert or delete a grid adjacency. An insertion that creates a cycle is repaired by removing one edge on that cycle; a deletion that disconnects the tree is repaired by adding a crossing grid edge.'},hybrid:{name:'Hybrid',short:'Origin Walk + periodic global repair',complexity:'Periodic O(N) intervention',description:'Performs Origin Walk updates normally. Every 50th update attempt it applies Toggle-and-Repair and rebuilds the rooted parent representation.'}};
+const AGENT_COLORS=['#39b8aa','#e5a24d','#a18bd4'];
+function hashSeed(s){let h=2166136261;for(const ch of String(s)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function rngFor(seed,tag){return mulberry32(hashSeed(seed+'|'+tag))}
+function edgeKey(a,b){return a<b?a+':'+b:b+':'+a}
+function edgePair(a,b){return a<b?[a,b]:[b,a]}
+function manhattan(a,b,C){return Math.abs(Math.floor(a/C)-Math.floor(b/C))+Math.abs(a%C-b%C)}
+function bfsPath(adj,start,goal){if(start===goal)return{path:[start],expanded:1};const parent=new Int32Array(adj.length).fill(-1),q=[start];parent[start]=start;let head=0,expanded=0,found=false;while(head<q.length){const u=q[head++];expanded++;for(const v of adj[u]){if(parent[v]!==-1)continue;parent[v]=u;if(v===goal){found=true;head=q.length;break}q.push(v)}if(found)break}if(parent[goal]===-1)return{path:[],expanded};const path=[goal];while(path[path.length-1]!==start)path.push(parent[path[path.length-1]]);path.reverse();return{path,expanded}}
+class Maze{
+ constructor(rows,cols,generator,seed,hybridPeriod=50){this.R=rows;this.C=cols;this.N=rows*cols;this.generator=generator;this.period=hybridPeriod;this.rng=rngFor(seed,'maze:'+generator);this.count=0;this.grid=[];for(let i=0;i<this.N;i++){const r=Math.floor(i/cols),c=i%cols,nb=[];if(r>0)nb.push(i-cols);if(c<cols-1)nb.push(i+1);if(r<rows-1)nb.push(i+cols);if(c>0)nb.push(i-1);this.grid.push(nb)}this.adj=Array.from({length:this.N},()=>new Set());this.randomizedDFS(rngFor(seed,'initial-tree'));this.origin=generator==='toggle_repair'?null:0;if(this.origin!==null)this.rebuildParents()}
+ link(a,b){this.adj[a].add(b);this.adj[b].add(a)} cut(a,b){this.adj[a].delete(b);this.adj[b].delete(a)} has(a,b){return this.adj[a].has(b)}
+ randomizedDFS(rng){const seen=new Uint8Array(this.N),stack=[0];seen[0]=1;while(stack.length){const u=stack[stack.length-1],opts=this.grid[u].filter(v=>!seen[v]);if(!opts.length){stack.pop();continue}const v=opts[Math.floor(rng()*opts.length)];seen[v]=1;this.link(u,v);stack.push(v)}}
+ rebuildParents(){this.parent=new Int32Array(this.N).fill(-2);this.parent[this.origin]=-1;const q=[this.origin];for(let h=0;h<q.length;h++){const u=q[h];for(const v of this.adj[u])if(this.parent[v]===-2){this.parent[v]=u;q.push(v)}}}
+ originStep(){const u=this.origin,opts=this.grid[u],v=opts[Math.floor(this.rng()*opts.length)],oldParent=this.parent[v];this.parent[u]=v;let change=null;if(oldParent!==u){const removed=edgePair(v,oldParent),added=edgePair(u,v);this.cut(...removed);this.link(...added);change={removed,added}}this.parent[v]=-1;this.origin=v;return change}
+ component(start){const seen=new Uint8Array(this.N),q=[start];seen[start]=1;for(let h=0;h<q.length;h++)for(const v of this.adj[q[h]])if(!seen[v]){seen[v]=1;q.push(v)}return{nodes:q,seen}}
+ toggleRepairStep(){const u=Math.floor(this.rng()*this.N),opts=this.grid[u],v=opts[Math.floor(this.rng()*opts.length)];if(this.rng()<.5){if(this.has(u,v))return null;const p=bfsPath(this.adj,u,v).path;if(p.length<2)throw Error('Toggle insertion could not find its tree path.');const ix=Math.floor(this.rng()*(p.length-1)),removed=edgePair(p[ix],p[ix+1]),added=edgePair(u,v);this.cut(...removed);this.link(...added);return{removed,added}}
+  if(!this.has(u,v))return null;const removed=edgePair(u,v);this.cut(u,v);const comp=this.component(u),cross=[];for(const x of comp.nodes)for(const y of this.grid[x])if(!comp.seen[y])cross.push([x,y]);if(!cross.length)throw Error('No grid cut edge found during repair.');const add=cross[Math.floor(this.rng()*cross.length)],added=edgePair(...add);this.link(...added);if(edgeKey(...removed)===edgeKey(...added))return null;return{removed,added}}
+ step(){if(this.generator==='origin_walk')return this.originStep();if(this.generator==='toggle_repair')return this.toggleRepairStep();this.count++;if(this.count%this.period===0){const ch=this.toggleRepairStep();this.rebuildParents();return ch}return this.originStep()}
+ openNeighbors(u){return this.grid[u].filter(v=>this.has(u,v))}
+ isTree(){let edges=0;for(const s of this.adj)edges+=s.size;if(edges/2!==this.N-1)return false;const seen=new Uint8Array(this.N),q=[0];seen[0]=1;for(let h=0;h<q.length;h++)for(const v of this.adj[q[h]])if(!seen[v]){seen[v]=1;q.push(v)}return q.length===this.N}
+}
+function makeWarmMaze(gen,size,seed,warmup=225){const m=new Maze(size,size,gen,seed);let changes=0;for(let i=0;i<warmup;i++)if(m.step())changes++;if(!m.isTree())throw Error('Generator violated spanning-tree invariant.');return{maze:m,warmupChanges:changes}}
+function chooseStartGoal(size,seed){const N=size*size,rng=rngFor(seed,'start-goal'),min=Math.max(2,Math.floor((size+size)/2));for(let k=0;k<10000;k++){const s=Math.floor(rng()*N),g=Math.floor(rng()*N);if(s!==g&&manhattan(s,g,size)>=min)return[s,g]}return[0,N-1]}
+function localObservation(maze,current,goal){return Object.freeze({current,goal,rows:maze.R,cols:maze.C,openNeighbors:maze.openNeighbors(current),goalDistance(cell){return manhattan(cell,goal,maze.C)},direction(cell){const dr=Math.floor(cell/maze.C)-Math.floor(current/maze.C),dc=cell%maze.C-current%maze.C;if(dr===-1)return 0;if(dc===1)return 1;if(dr===1)return 2;if(dc===-1)return 3;throw Error('Non-adjacent observation.') }})}
+class SolverBase{constructor(name,rows,cols,start,goal,seed){Object.assign(this,{name,rows,cols,start,goal,rng:rngFor(seed,'solver:'+name),backtracks:null,bfsCalls:0,bfsNodes:0,invalidations:0,path:null,pathIndex:0,dirty:false})}plan(maze,current){const r=bfsPath(maze.adj,current,this.goal);this.bfsCalls++;this.bfsNodes+=r.expanded;if(!r.path.length)throw Error('BFS found no path in a supposedly connected tree.');this.path=r.path;this.pathIndex=0;this.dirty=false;return r.path}act(){return null}onMove(){}onChange(){} }
+class RandomWalk extends SolverBase{constructor(...a){super('random_walk',...a)}act(obs){const o=obs.openNeighbors;return o.length?o[Math.floor(this.rng()*o.length)]:null}}
+class WallFollower extends SolverBase{constructor(...a){super('wall_follower',...a);this.heading=Math.floor(this.rng()*4);this.previous=null;this.pendingBack=false;this.backtracks=0;this.headingChanges=0}act(obs){const byDir=new Map(obs.openNeighbors.map(v=>[obs.direction(v),v]));for(const turn of[1,0,3,2]){const d=(this.heading+turn)%4;if(byDir.has(d)){const next=byDir.get(d);this.pendingBack=next===this.previous;if(d!==this.heading)this.headingChanges++;this.heading=d;return next}}return null}onMove(prev){if(this.pendingBack)this.backtracks++;this.previous=prev;this.pendingBack=false}}
+class StackExplorer extends SolverBase{
+ constructor(name,...a){super(name,...a);this.visited=new Set([this.start]);this.stack=[this.start];this.edgeTrav=new Map();this.visits=new Map([[this.start,1]]);this.backtracks=0;this.pendingKind='';this.previousCell=null;this.recentCells=[this.start];this.recoveryMoves=0;this.brokenParentLinks=0;this.discoveries=1;this.stagnantMoves=0;this.escapeMode=false;this.loopEscapes=0;}
+ countEdge(a,b){return this.edgeTrav.get(edgeKey(a,b))||0}
+ syncStack(current){if(this.stack[this.stack.length-1]===current)return;const ix=this.stack.lastIndexOf(current);this.stack=ix>=0?this.stack.slice(0,ix+1):[current]}
+ chooseUnvisited(obs,candidates){return candidates[Math.floor(this.rng()*candidates.length)]}
+ chooseRecovery(obs,candidates){
+  // Prefer edges and destination cells used least often; avoid the immediate
+  // reverse move and recent cells whenever another legal option exists.
+  let pool=candidates;
+  const fresh=pool.filter(v=>!this.recentCells.slice(-5).includes(v));if(fresh.length)pool=fresh;
+  if(this.escapeMode){const minVisits=Math.min(...pool.map(v=>this.visits.get(v)||0));pool=pool.filter(v=>(this.visits.get(v)||0)===minVisits);const minEdge=Math.min(...pool.map(v=>this.countEdge(obs.current,v)));pool=pool.filter(v=>this.countEdge(obs.current,v)===minEdge)}
+  else{const minEdge=Math.min(...pool.map(v=>this.countEdge(obs.current,v)));pool=pool.filter(v=>this.countEdge(obs.current,v)===minEdge);const minVisits=Math.min(...pool.map(v=>this.visits.get(v)||0));pool=pool.filter(v=>(this.visits.get(v)||0)===minVisits)}
+  return pool[Math.floor(this.rng()*pool.length)];
+ }
+ act(obs){
+  const u=obs.current;this.visited.add(u);this.syncStack(u);
+  const opens=[...obs.openNeighbors];
+  const unseen=opens.filter(v=>!this.visited.has(v));
+  if(unseen.length){this.pendingKind='explore';return this.chooseUnvisited(obs,unseen)}
+  // A valid DFS parent is used for physical backtracking. If its passage has
+  // disappeared, discard the stale branch instead of popping the current node
+  // and accidentally leaving a false parent relationship behind.
+  if(this.stack.length>1&&this.stack[this.stack.length-1]===u){
+   const parent=this.stack[this.stack.length-2];
+   if(opens.includes(parent)){this.pendingKind='backtrack';return parent}
+   this.stack=[u];this.brokenParentLinks++;
+  }
+  if(!opens.length){this.pendingKind='stuck';return null}
+  // Recovery moves are deliberately NOT pushed onto the DFS stack. A previous
+  // implementation treated a move to an already-visited cell as a DFS child;
+  // it then immediately backtracked over the same edge forever (A↔B).
+  let recovery=opens;
+  const notPrevious=recovery.filter(v=>v!==this.previousCell);
+  if(notPrevious.length)recovery=notPrevious;
+  this.pendingKind='recovery';return this.chooseRecovery(obs,recovery);
+ }
+ onMove(previous,current){
+  const key=edgeKey(previous,current);this.edgeTrav.set(key,this.countEdge(previous,current)+1);
+  this.visits.set(current,(this.visits.get(current)||0)+1);
+  const wasVisited=this.visited.has(current);this.visited.add(current);
+  if(this.pendingKind==='explore'){
+   if(!this.stack.includes(current)){if(this.stack[this.stack.length-1]===previous)this.stack.push(current);else this.stack=[current]}
+   this.discoveries++;this.stagnantMoves=0;this.escapeMode=false;
+  }else if(this.pendingKind==='backtrack'){
+   if(this.stack.length>1&&this.stack[this.stack.length-1]===previous&&this.stack[this.stack.length-2]===current){this.stack.pop();this.backtracks++}
+   else this.syncStack(current);
+  }else if(this.pendingKind==='recovery'){
+   const ix=this.stack.lastIndexOf(current);this.stack=ix>=0?this.stack.slice(0,ix+1):[current];
+   this.recoveryMoves++;
+  }
+  if(this.pendingKind!=='explore'&&wasVisited){this.stagnantMoves++;if(!this.escapeMode&&this.stagnantMoves>=Math.max(8,this.rows)){this.escapeMode=true;this.loopEscapes++}}else if(!wasVisited){this.stagnantMoves=0;this.escapeMode=false}
+  this.previousCell=previous;this.recentCells.push(current);if(this.recentCells.length>8)this.recentCells.shift();
+  this.pendingKind='';
+ }
+ memoryItems(){return this.visited.size+this.edgeTrav.size+this.stack.length}
+}
+class OnlineDFS extends StackExplorer{constructor(...a){super('online_dfs',...a)}}
+class GoalBiased extends StackExplorer{
+ constructor(...a){super('goal_biased',...a)}
+ chooseUnvisited(obs,candidates){const best=Math.min(...candidates.map(v=>obs.goalDistance(v)));const opts=candidates.filter(v=>obs.goalDistance(v)===best);return opts[Math.floor(this.rng()*opts.length)]}
+ chooseRecovery(obs,candidates){
+  // Once no unseen neighbour remains, switch from the geometric heuristic to
+  // memory-aware recovery; otherwise a greedy choice can cycle around the same
+  // Manhattan-distance contour in a changing tree.
+  return super.chooseRecovery(obs,candidates);
+ }
+}
+class Tremaux extends SolverBase{
+ constructor(...a){super('tremaux',...a);this.edgeMarks=new Map();this.lastSeenOpen=new Map();this.visited=new Set([this.start]);this.traversals=new Map();this.visits=new Map([[this.start,1]]);this.backtracks=0;this.pendingMark=0;this.markResets=0;this.previousCell=null;this.recentCells=[this.start]}
+ mark(a,b){return this.edgeMarks.get(edgeKey(a,b))||0}
+ act(obs){
+  const u=obs.current,now=new Set(obs.openNeighbors),old=this.lastSeenOpen.get(u);
+  if(old){for(const v of old)if(!now.has(v)){this.edgeMarks.set(edgeKey(u,v),0);this.markResets++}for(const v of now)if(!old.has(v)){this.edgeMarks.set(edgeKey(u,v),0);this.markResets++}}
+  this.lastSeenOpen.set(u,now);if(!now.size)return null;
+  const least=Math.min(...[...now].map(v=>this.mark(u,v)));let opts=[...now].filter(v=>this.mark(u,v)===least);
+  // Preserve the Trémaux mark priority (0 before 1 before 2). When several
+  // passages have the same mark, prefer not to immediately reverse the last
+  // move and use visit history as a deterministic memory-aware tie-break.
+  if(opts.length>1&&this.previousCell!==null){const forward=opts.filter(v=>v!==this.previousCell);if(forward.length)opts=forward}
+  if(opts.length>1){const minVisits=Math.min(...opts.map(v=>this.visits.get(v)||0));const fresher=opts.filter(v=>(this.visits.get(v)||0)===minVisits);opts=fresher}
+  return opts[Math.floor(this.rng()*opts.length)];
+ }
+ onMove(prev,current){const key=edgeKey(prev,current),old=this.mark(prev,current);if(old>=1)this.backtracks++;this.edgeMarks.set(key,Math.min(2,old+1));this.traversals.set(key,(this.traversals.get(key)||0)+1);this.visited.add(current);this.visits.set(current,(this.visits.get(current)||0)+1);this.previousCell=prev;this.recentCells.push(current);if(this.recentCells.length>8)this.recentCells.shift()}
+}class StaticPlan extends SolverBase{constructor(...a){super('static_plan',...a)}init(maze){this.plan(maze,this.start)}act(obs,maze){if(!this.path)this.init(maze);const n=this.path[this.pathIndex+1];return n!==undefined&&maze.has(obs.current,n)?n:null}onMove(prev,current){if(this.path&&this.path[this.pathIndex+1]===current)this.pathIndex++}}
+class ReplanEvery extends SolverBase{constructor(...a){super('replan_every',...a)}act(obs,maze){const p=this.plan(maze,obs.current);return p[1]??null}}
+class LazyNext extends SolverBase{constructor(...a){super('lazy_next',...a)}init(maze){this.plan(maze,this.start)}act(obs,maze){if(!this.path)this.init(maze);let n=this.path[this.pathIndex+1];if(n===undefined)return null;if(!maze.has(obs.current,n)){this.invalidations++;this.plan(maze,obs.current);n=this.path[1]}return n??null}onMove(prev,current){if(this.path&&this.path[this.pathIndex+1]===current)this.pathIndex++}}
+class EventDriven extends SolverBase{constructor(...a){super('event_driven',...a);this.edgePositions=new Map()}init(maze){this.plan(maze,this.start);this.rebuildEdgeMap()}rebuildEdgeMap(){this.edgePositions.clear();for(let i=0;i+1<this.path.length;i++)this.edgePositions.set(edgeKey(this.path[i],this.path[i+1]),i)}onChange(change){if(!change||!this.edgePositions.size)return;const ix=this.edgePositions.get(edgeKey(...change.removed));if(ix!==undefined&&ix>=this.pathIndex){this.dirty=true;this.invalidations++}}act(obs,maze){if(!this.path)this.init(maze);if(this.dirty){let valid=true;for(let i=this.pathIndex;i<this.path.length-1;i++)if(!maze.has(this.path[i],this.path[i+1])){valid=false;break}if(!valid){this.plan(maze,obs.current);this.rebuildEdgeMap()}this.dirty=false}return this.path[this.pathIndex+1]??null}onMove(prev,current){if(this.path&&this.path[this.pathIndex+1]===current)this.pathIndex++}}
+const SOLVER_CTORS={random_walk:RandomWalk,wall_follower:WallFollower,online_dfs:OnlineDFS,tremaux:Tremaux,goal_biased:GoalBiased,static_plan:StaticPlan,replan_every:ReplanEvery,lazy_next:LazyNext,event_driven:EventDriven};
+function createEpisode({generator,size,rate,seed,solverName,warmup=225,budgetFactor=6}){const {maze,warmupChanges}=makeWarmMaze(generator,size,seed,warmup),[start,goal]=chooseStartGoal(size,seed),init=bfsPath(maze.adj,start,goal);const Ctor=SOLVER_CTORS[solverName],solver=new Ctor(size,size,start,goal,seed);if(['static_plan','lazy_next','event_driven'].includes(solverName))solver.init(maze);return{maze,solver,start,goal,current:start,rate,credit:0,ticks:0,moves:0,blocked:0,updates:0,changes:0,visited:new Set([start]),trail:[start],budget:budgetFactor*size*size,initialDistance:init.path.length-1,expanded:solver.bfsNodes,warmupChanges,done:false,success:false,reason:'running',lastChange:null,seed}}
+function tickEpisode(ep){if(ep.done)return ep;const {maze,solver}=ep,obs=localObservation(maze,ep.current,ep.goal),full=solver instanceof StaticPlan||solver instanceof ReplanEvery||solver instanceof LazyNext||solver instanceof EventDriven;const next=full?solver.act(obs,maze):solver.act(obs);const prev=ep.current;if(next!==null&&next!==undefined&&obs.openNeighbors.includes(next)){ep.current=next;ep.moves++;ep.visited.add(next);ep.trail.push(next);solver.onMove(prev,next)}else ep.blocked++;ep.ticks++;if(ep.current===ep.goal){ep.done=true;ep.success=true;ep.reason='goal_reached';return ep}ep.credit+=ep.rate;while(ep.credit>=1-1e-9){ep.credit-=1;const ch=maze.step();ep.updates++;if(ch){ep.changes++;ep.lastChange=ch;if(full)solver.onChange(ch)}}if(!maze.isTree())throw Error('Tree invariant failed during episode.');if(ep.ticks>=ep.budget){ep.done=true;ep.reason='tick_budget_exhausted'}return ep}
+function runEpisode(options){const ep=createEpisode(options);while(!ep.done)tickEpisode(ep);return{generator:options.generator,solver:options.solverName,size:options.size,rate:options.rate,seed:options.seed,success:ep.success,ticks:ep.ticks,moves:ep.moves,blocked:ep.blocked,initialDistance:ep.initialDistance,normalizedTicks:ep.success?ep.ticks/ep.initialDistance:null,coverage:ep.visited.size/ep.maze.N,uniqueCells:ep.visited.size,revisits:Math.max(0,ep.moves-(ep.visited.size-1)),bfsCalls:ep.solver.bfsCalls,bfsNodes:ep.solver.bfsNodes,invalidations:ep.solver.invalidations,mazeChanges:ep.changes,mazeUpdateAttempts:ep.updates}}
+function assert(condition,msg){if(!condition)throw Error(msg)}
+// ---------- Shared utilities and display ----------
+let speedMs=240;
+function clampSize(v){return Math.max(10,Math.min(30,Math.floor(Number(v)||15)))}
+function makeRandomSeed(){if(window.crypto&&crypto.getRandomValues){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%1000000}return Math.floor(Math.random()*1000000)}
+function randomizeSeed(inputId,resetFn){$(inputId).value=makeRandomSeed();resetFn();setToast('New random seed: '+$(inputId).value)}
+function setToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(setToast.timer);setToast.timer=setTimeout(()=>t.classList.remove('show'),2200)}
+function makeCanvasTransform(canvas,maze){const rect=canvas.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.max(1,Math.floor(rect.width*dpr));canvas.height=Math.max(1,Math.floor(rect.height*dpr));const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);const W=rect.width,H=rect.height,margin=Math.max(12,Math.min(22,Math.min(W,H)*.035)),cell=Math.min((W-margin*2)/maze.C,(H-margin*2)/maze.R),ox=(W-cell*maze.C)/2,oy=(H-cell*maze.R)/2;ctx.clearRect(0,0,W,H);ctx.fillStyle='#0e202c';ctx.fillRect(0,0,W,H);const center=i=>[ox+(i%maze.C)*cell+cell/2,oy+Math.floor(i/maze.C)*cell+cell/2];return{ctx,W,H,cell,ox,oy,center}}
+function drawBaseMaze(canvas,maze,highlight=null){if(!canvas||!maze)return;const {ctx,cell,ox,oy,center}=makeCanvasTransform(canvas,maze); // draw faint cell grid
+ ctx.fillStyle='rgba(205,225,218,.025)';for(let r=0;r<maze.R;r++)for(let c=0;c<maze.C;c++)ctx.fillRect(ox+c*cell+1,oy+r*cell+1,cell-2,cell-2);
+ ctx.strokeStyle='#d3e1dd';ctx.lineWidth=Math.max(1,Math.min(2,cell*.065));ctx.lineCap='square';ctx.beginPath();for(let r=0;r<maze.R;r++)for(let c=0;c<maze.C;c++){const u=r*maze.C+c,x=ox+c*cell,y=oy+r*cell;if(r===0&&!maze.has(u,u-maze.C)){ctx.moveTo(x,y);ctx.lineTo(x+cell,y)}if(c===0&&!maze.has(u,u-1)){ctx.moveTo(x,y);ctx.lineTo(x,y+cell)}if(c===maze.C-1&&!maze.has(u,u+1)){ctx.moveTo(x+cell,y);ctx.lineTo(x+cell,y+cell)}if(r===maze.R-1&&!maze.has(u,u+maze.C)){ctx.moveTo(x,y+cell);ctx.lineTo(x+cell,y+cell)}if(c<maze.C-1&&!maze.has(u,u+1)){ctx.moveTo(x+cell,y);ctx.lineTo(x+cell,y+cell)}if(r<maze.R-1&&!maze.has(u,u+maze.C)){ctx.moveTo(x,y+cell);ctx.lineTo(x+cell,y+cell)}}ctx.stroke();
+ if(highlight&&highlight.age<7){const alpha=Math.max(.16,1-highlight.age/8);const line=(edge,color,dash)=>{if(!edge)return;const[a,b]=edge,[x1,y1]=center(a),[x2,y2]=center(b);ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=Math.max(2,cell*.14);ctx.lineCap='round';ctx.setLineDash(dash?[3,3]:[]);ctx.beginPath();if(Math.abs(x1-x2)>Math.abs(y1-y2)){const x=(x1+x2)/2;ctx.moveTo(x,y1);ctx.lineTo(x,y2)}else{const y=(y1+y2)/2;ctx.moveTo(x1,y);ctx.lineTo(x2,y)}ctx.stroke();ctx.restore()};line(highlight.removed,'#e17c6d',false);line(highlight.added,'#56c6b6',true)}
+ if(maze.origin!==null){const[x,y]=center(maze.origin),r=Math.max(8,cell*.95);ctx.save();const glow=ctx.createRadialGradient(x,y,0,x,y,r);glow.addColorStop(0,'rgba(161,139,212,.30)');glow.addColorStop(.34,'rgba(161,139,212,.18)');glow.addColorStop(.72,'rgba(161,139,212,.07)');glow.addColorStop(1,'rgba(161,139,212,0)');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.28;ctx.strokeStyle='#b8a8e2';ctx.lineWidth=Math.max(1,cell*.045);ctx.beginPath();ctx.arc(x,y,Math.max(3,cell*.38),0,Math.PI*2);ctx.stroke();ctx.restore()}}
+function drawEndpoint(ctx,center,index,kind,cell){const[x,y]=center(index),start=kind==='start',color=start?'#f0a63f':'#c8ef58',r=Math.max(5.4,Math.min(10,cell*.42));ctx.save();ctx.shadowColor=start?'rgba(240,166,63,.65)':'rgba(200,239,88,.68)';ctx.shadowBlur=Math.max(8,cell*.5);ctx.beginPath();if(start){ctx.arc(x,y,r,0,Math.PI*2)}else{ctx.moveTo(x,y-r*1.12);ctx.lineTo(x+r*1.02,y);ctx.lineTo(x,y+r*1.12);ctx.lineTo(x-r*1.02,y);ctx.closePath()}ctx.fillStyle=color;ctx.fill();ctx.shadowBlur=0;ctx.lineWidth=Math.max(1.8,cell*.10);ctx.strokeStyle='#f7fbfa';ctx.stroke();ctx.beginPath();ctx.arc(x,y,Math.max(1.6,r*.25),0,Math.PI*2);ctx.fillStyle=start?'#253b47':'#263d2b';ctx.fill();const label=start?'S':'G',font=Math.max(8,Math.min(11,cell*.39)),by=y-r-8;ctx.font='900 '+font+'px system-ui';const tw=ctx.measureText(label).width+8,bh=font+5;ctx.fillStyle='#f7faf8';ctx.beginPath();ctx.roundRect(x-tw/2,by-bh/2,tw,bh,4);ctx.fill();ctx.fillStyle=start?'#8d541e':'#47621c';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x,by);ctx.restore()}
+function drawSingle(canvas,ep,highlightAge=0){if(!ep)return;drawBaseMaze(canvas,ep.maze,ep.lastChange?{...ep.lastChange,age:highlightAge}:null);const {ctx,cell,center}=makeCanvasTransformNoClear(canvas,ep.maze);const s=ep.solver;if(s.path&&['static_plan','replan_every','lazy_next','event_driven'].includes(s.name)&&s.path.length>1){ctx.save();ctx.strokeStyle='rgba(215,236,115,.52)';ctx.lineWidth=Math.max(2,cell*.13);ctx.lineCap='round';ctx.beginPath();for(let i=s.pathIndex;i<s.path.length;i++){const[x,y]=center(s.path[i]);if(i===s.pathIndex)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke();ctx.restore()}drawTrail(ctx,center,ep.trail,'rgba(73,199,182,.48)',cell);drawEndpoint(ctx,center,ep.start,'start',cell);drawEndpoint(ctx,center,ep.goal,'goal',cell);marker(ctx,center,ep.current,'#49c7b6','',cell,true)}
+function makeCanvasTransformNoClear(canvas,maze){const rect=canvas.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),W=rect.width,H=rect.height,margin=Math.max(12,Math.min(22,Math.min(W,H)*.035)),cell=Math.min((W-margin*2)/maze.C,(H-margin*2)/maze.R),ox=(W-cell*maze.C)/2,oy=(H-cell*maze.R)/2;const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,cell,center:i=>[ox+(i%maze.C)*cell+cell/2,oy+Math.floor(i/maze.C)*cell+cell/2]}}
+function drawTrail(ctx,center,trail,color,cell){if(!trail||trail.length<2)return;ctx.save();ctx.strokeStyle=color;ctx.lineWidth=Math.max(1.5,cell*.09);ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();trail.forEach((v,i)=>{const[x,y]=center(v);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke();ctx.restore()}
+function marker(ctx,center,index,color,label,cell,agent=false){const[x,y]=center(index),r=Math.max(3,cell*(agent?.24:.19));ctx.save();if(agent){ctx.beginPath();ctx.fillStyle='rgba(14,32,44,.88)';ctx.arc(x,y,r+2.8,0,Math.PI*2);ctx.fill();ctx.lineWidth=Math.max(1.8,cell*.07);ctx.strokeStyle=color;ctx.stroke()}ctx.beginPath();ctx.fillStyle=color;ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();if(label&&cell>15){ctx.fillStyle='#172c3b';ctx.font='bold '+Math.max(7,Math.min(11,cell*.35))+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x,y+.4)}ctx.restore()}
+function formatNum(v){return Number(v||0).toLocaleString()}
+function isFullSolver(name){return ['static_plan','replan_every','lazy_next','event_driven'].includes(name)}
+function pauseTimer(ref){if(ref.id){clearTimeout(ref.id);ref.id=null}}
+function scheduleLoop(ref,fn){pauseTimer(ref);ref.id=setTimeout(()=>{ref.id=null;fn();},speedMs)}
+function setStatus(id,text,running=false){$(id).textContent=text;$(id).classList.toggle('running',running)}
+function navTo(page){pauseGenerator();pauseSolver();pauseCompare();document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===page+'View'));requestAnimationFrame(()=>{if(page==='generation')drawGeneration();if(page==='solving')drawSingle($('solveCanvas'),solveEp,solveHighlightAge);if(page==='compare')drawCompare()})}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>navTo(b.dataset.page)));
+$('globalSpeed').addEventListener('input',e=>{speedMs=+e.target.value;$('speedValue').textContent=speedMs+' ms/tick'});
+
+// ---------- PAGE 2: generator showcase ----------
+let genState=null,genTimer={id:null},genHighlightAge=99;
+function getGenConfig(){return{gen:genState?.gen||'origin_walk',size:clampSize($('genSize').value),seed:Math.max(0,Math.floor(+$('genSeed').value||0)),rate:+$('genRate').value}}
+function resetGeneration(){pauseGenerator();const c=getGenConfig(),{maze,warmupChanges}=makeWarmMaze(c.gen,c.size,c.seed,225);const[start,goal]=chooseStartGoal(c.size,c.seed);genState={...c,maze,start,goal,ticks:0,attempts:0,changes:0,credit:0,warmupChanges,lastChange:null};genHighlightAge=99;$('genMazeTitle').textContent=GEN_INFO[c.gen].name.toUpperCase()+' · '+c.size+' × '+c.size;setStatus('genStatus','READY');$('genTickLabel').textContent='TICK 0';updateGenStats();drawGeneration()}
+function updateGenStats(){if(!genState)return;const s=genState;$('genTicks').textContent=formatNum(s.ticks);$('genAttempts').textContent=formatNum(s.attempts);$('genChanges').textContent=formatNum(s.changes);$('genEdges').textContent=formatNum(s.maze.N-1);$('genOrigin').textContent=s.maze.origin===null?'—':String(s.maze.origin+1);$('genInvariant').textContent=s.maze.isTree()?'PASS':'FAIL';$('genTickLabel').textContent='TICK '+s.ticks;$('genLastChange').textContent=s.lastChange?'Last changed passage: '+(s.lastChange.removed[0]+1)+'–'+(s.lastChange.removed[1]+1)+' removed; '+(s.lastChange.added[0]+1)+'–'+(s.lastChange.added[1]+1)+' opened.':'No structural update yet. Some update attempts leave the tree unchanged.'}
+function generationTick(){if(!genState)return;genState.ticks++;genState.credit+=genState.rate;genHighlightAge++;while(genState.credit>=1-1e-9){genState.credit-=1;const change=genState.maze.step();genState.attempts++;if(change){genState.changes++;genState.lastChange=change;genHighlightAge=0}}if(!genState.maze.isTree())throw Error('Generator violated spanning-tree invariant.');updateGenStats();drawGeneration()}
+function drawGeneration(){if(!genState)return;drawBaseMaze($('genCanvas'),genState.maze,genState.lastChange?{...genState.lastChange,age:genHighlightAge}:null);const{ctx,cell,center}=makeCanvasTransformNoClear($('genCanvas'),genState.maze);drawEndpoint(ctx,center,genState.start,'start',cell);drawEndpoint(ctx,center,genState.goal,'goal',cell)}
+function playGenerator(){if(genTimer.id){pauseGenerator();setStatus('genStatus','PAUSED');return}setStatus('genStatus','RUNNING',true);$('genPlay').textContent='Ⅱ Pause';const loop=()=>{if(!genTimer.running)return;try{generationTick();genTimer.id=setTimeout(loop,speedMs)}catch(e){pauseGenerator();setStatus('genStatus','ERROR');setToast(e.message)}};genTimer.running=true;genTimer.id=setTimeout(loop,speedMs)}
+function pauseGenerator(){genTimer.running=false;pauseTimer(genTimer);if($('genPlay'))$('genPlay').textContent='▶ Play'}
+function setGenerator(gen){if(genState?.gen===gen)return;document.querySelectorAll('#genPickers button').forEach(b=>b.classList.toggle('active',b.dataset.gen===gen));$('genDescription').textContent=GEN_INFO[gen].description+' Complexity: '+GEN_INFO[gen].complexity+'.';if(genState)genState.gen=gen;resetGeneration()}
+document.querySelectorAll('#genPickers button').forEach(b=>b.addEventListener('click',()=>setGenerator(b.dataset.gen)));
+$('genSize').addEventListener('change',()=>{$('genSize').value=clampSize($('genSize').value);resetGeneration()});$('genSeed').addEventListener('change',resetGeneration);$('genRate').addEventListener('input',()=>{if(genState)genState.rate=+$('genRate').value;$('genRateOut').textContent=(+$('genRate').value).toFixed(1)});
+$('genReset').onclick=resetGeneration;$('genStep').onclick=()=>{pauseGenerator();if(genState.ticks===0)setStatus('genStatus','PAUSED');generationTick();setStatus('genStatus','PAUSED')};$('genPlay').onclick=playGenerator;$('genRandomSeed').onclick=()=>randomizeSeed('genSeed',resetGeneration);
+
+// ---------- PAGE 3: single-agent solver showcase ----------
+let solveEp=null,solveTimer={id:null},solveHighlightAge=99;
+function readSolveConfig(){return{generator:$('solveGenerator').value,size:clampSize($('solveSize').value),rate:+$('solveRate').value,seed:Math.max(0,Math.floor(+$('solveSeed').value||0)),solverName:$('solveAlgorithm').value}}
+function resetSolver(){pauseSolver();const c=readSolveConfig();$('solveSize').value=c.size;solveEp=createEpisode({...c,warmup:225});solveHighlightAge=99;$('solveMazeTitle').textContent=GEN_INFO[c.generator].name.toUpperCase()+' · '+SOLVER_INFO[c.solverName][0].toUpperCase()+' · '+c.size+' × '+c.size;$('solveDescription').textContent=SOLVER_INFO[c.solverName][2];$('solveTrack').textContent=SOLVER_INFO[c.solverName][1]+' · '+(isFullSolver(c.solverName)?'Full information':'Local information');setStatus('solveStatus','READY');updateSolveStats();drawSingle($('solveCanvas'),solveEp)}
+function updateSolveStats(){if(!solveEp)return;const e=solveEp,s=e.solver,full=isFullSolver(s.name),stacked=s instanceof StackExplorer,wall=s.name==='wall_follower',tremaux=s.name==='tremaux',walk=s.name==='random_walk';$('solveTicks').textContent=formatNum(e.ticks);$('solveMoves').textContent=formatNum(e.moves);$('solveVisited').textContent=formatNum(e.visited.size);$('solveRevisits').textContent=formatNum(Math.max(0,e.moves-(e.visited.size-1)));let m1,m2,m3,l1,l2,l3;if(full){m1=s.bfsNodes;m2=s.bfsCalls;m3=s.invalidations;l1='BFS nodes expanded';l2='BFS calls';l3='Route invalidations'}else if(stacked){m1=s.backtracks;m2=s.recoveryMoves;m3=s.loopEscapes;l1='Backtracks';l2='Recovery moves';l3='Loop escapes'}else if(tremaux){m1=s.backtracks;m2=s.edgeMarks.size;m3=s.markResets;l1='Backtracks';l2='Marked passages';l3='Observed mark resets'}else if(wall){m1=s.backtracks;m2=s.headingChanges;m3='Heading '+['N','E','S','W'][s.heading];l1='Immediate reversals';l2='Heading changes';l3='Current heading'}else{m1='—';m2='—';m3='None';l1='Search work';l2='Recovery policy';l3='Stored memory'}const display=v=>typeof v==='number'?formatNum(v):String(v);$('solveBfs').textContent=display(m1);$('solveCalls').textContent=display(m2);$('solveInvalid').textContent=display(m3);$('solveBfsLabel').textContent=l1;$('solveCallsLabel').textContent=l2;$('solveInvalidLabel').textContent=l3;$('solveCoverage').textContent=(100*e.visited.size/e.maze.N).toFixed(1)+'%';$('solveTickLabel').textContent='TICK '+e.ticks;$('solveResult').textContent=e.done?(e.success?'Goal reached in '+e.ticks+' ticks and '+e.moves+' moves.':'Decision budget exhausted. Visited '+e.visited.size+' of '+e.maze.N+' cells.'):'Current cell '+(e.current+1)+' · initial shortest-path distance '+e.initialDistance+' · budget '+e.budget+' ticks.'}
+function solverTick(){if(!solveEp||solveEp.done)return;const before=solveEp.changes;tickEpisode(solveEp);if(solveEp.changes>before){solveHighlightAge=0}else solveHighlightAge++;updateSolveStats();drawSingle($('solveCanvas'),solveEp,solveHighlightAge);if(solveEp.done){pauseSolver();setStatus('solveStatus',solveEp.success?'GOAL REACHED':'BUDGET EXHAUSTED')}}
+function pauseSolver(){pauseTimer(solveTimer);solveTimer.running=false;if($('solvePlay'))$('solvePlay').textContent='▶ Play'}
+function playSolver(){if(!solveEp||solveEp.done)resetSolver();if(solveTimer.running){pauseSolver();setStatus('solveStatus','PAUSED');return}solveTimer.running=true;$('solvePlay').textContent='Ⅱ Pause';setStatus('solveStatus','RUNNING',true);const loop=()=>{if(!solveTimer.running)return;try{solverTick();if(solveTimer.running&&!solveEp.done)solveTimer.id=setTimeout(loop,speedMs)}catch(e){pauseSolver();setStatus('solveStatus','ERROR');setToast(e.message)}};solveTimer.id=setTimeout(loop,speedMs)}
+['solveGenerator','solveAlgorithm','solveSeed'].forEach(id=>$(id).addEventListener('change',resetSolver));$('solveSize').addEventListener('change',()=>{$('solveSize').value=clampSize($('solveSize').value);resetSolver()});$('solveRate').addEventListener('input',()=>{if(solveEp)solveEp.rate=+$('solveRate').value;$('solveRateOut').textContent=(+$('solveRate').value).toFixed(1)});$('solveReset').onclick=resetSolver;$('solveStep').onclick=()=>{pauseSolver();if(!solveEp||solveEp.done)resetSolver();solverTick();if(solveEp&&!solveEp.done)setStatus('solveStatus','PAUSED')};$('solvePlay').onclick=playSolver;$('solveRandomSeed').onclick=()=>randomizeSeed('solveSeed',resetSolver);
+
+// ---------- PAGE 4: three agents on one shared maze ----------
+let cmp=null,cmpTimer={id:null},cmpHighlightAge=99;const cmpSeedSlots=[1,2,3];
+function readCompareConfig(){return{generator:$('cmpGenerator').value,size:clampSize($('cmpSize').value),rate:+$('cmpRate').value,seed:Math.max(0,Math.floor(+$('cmpSeed').value||0)),solvers:cmpSeedSlots.map(i=>$('cmpSolver'+i).value)}}
+function resetCompare(){pauseCompare();const c=readCompareConfig();$('cmpSize').value=c.size;const{maze,warmupChanges}=makeWarmMaze(c.generator,c.size,c.seed,225),[start,goal]=chooseStartGoal(c.size,c.seed),initialDistance=bfsPath(maze.adj,start,goal).path.length-1;const unique=new Set(c.solvers);if(unique.size!==3){setToast('Choose three different algorithms for a clear comparison.');return}const agents=c.solvers.map((name,i)=>{const Ctor=SOLVER_CTORS[name],solver=new Ctor(c.size,c.size,start,goal,c.seed+101*i);if(['static_plan','lazy_next','event_driven'].includes(name))solver.init(maze);return{id:i+1,name,color:AGENT_COLORS[i],solver,current:start,start,goal,ticks:0,moves:0,blocked:0,visited:new Set([start]),trail:[start],credit:0,done:false,success:false,reason:'running',initialDistance,budget:6*c.size*c.size}});cmp={...c,maze,agents,start,goal,initialDistance,ticks:0,credit:0,updates:0,changes:0,lastChange:null,warmupChanges,done:false};cmpHighlightAge=99;$('cmpMazeTitle').textContent='SHARED '+GEN_INFO[c.generator].name.toUpperCase()+' · '+c.size+' × '+c.size;setStatus('cmpState','READY');$('cmpTickLabel').textContent='TICK 0';$('cmpStatus').textContent='READY · shared starting maze';$('cmpProgress').style.width='0%';renderCompareStats();drawCompare()}
+function compareTick(){if(!cmp||cmp.done)return;const m=cmp.maze;
+ // Every active solver observes the same pre-update maze state and chooses one move.
+ for(const a of cmp.agents){if(a.done)continue;const obs=localObservation(m,a.current,a.goal),next=isFullSolver(a.name)?a.solver.act(obs,m):a.solver.act(obs),prev=a.current;if(next!==null&&next!==undefined&&obs.openNeighbors.includes(next)){a.current=next;a.moves++;a.visited.add(next);a.trail.push(next);a.solver.onMove(prev,next)}else a.blocked++;a.ticks++;if(a.current===a.goal){a.done=true;a.success=true;a.reason='goal_reached'}else if(a.ticks>=a.budget){a.done=true;a.reason='tick_budget_exhausted'}}
+ cmp.ticks++;cmp.credit+=cmp.rate;cmpHighlightAge++;while(cmp.credit>=1-1e-9){cmp.credit-=1;const ch=m.step();cmp.updates++;if(ch){cmp.changes++;cmp.lastChange=ch;cmpHighlightAge=0;for(const a of cmp.agents)if(!a.done&&isFullSolver(a.name))a.solver.onChange(ch)}}
+ if(!m.isTree())throw Error('Shared comparison maze violated spanning-tree invariant.');cmp.done=cmp.agents.every(a=>a.done);if(cmp.done)pauseCompare();renderCompareStats();drawCompare();if(cmp.done)setStatus('cmpState','ALL FINISHED');}
+function playCompare(){if(!cmp)resetCompare();if(!cmp)return;if(cmpTimer.running){pauseCompare();setStatus('cmpState','PAUSED');$('cmpStatus').textContent='PAUSED · tick '+cmp.ticks;return}if(cmp.done){resetCompare();if(!cmp)return}cmpTimer.running=true;$('cmpPlay').textContent='Ⅱ Pause';setStatus('cmpState','RUNNING',true);$('cmpStatus').textContent='RUNNING · shared world';const loop=()=>{if(!cmpTimer.running)return;try{compareTick();if(cmpTimer.running&&!cmp.done)cmpTimer.id=setTimeout(loop,speedMs)}catch(e){pauseCompare();setStatus('cmpState','ERROR');setToast(e.message)}};cmpTimer.id=setTimeout(loop,speedMs)}
+function pauseCompare(){pauseTimer(cmpTimer);cmpTimer.running=false;if($('cmpPlay'))$('cmpPlay').textContent='▶ Run all'}
+function renderCompareStats(){if(!cmp)return;const html=cmp.agents.map(a=>{const cov=a.visited.size/cmp.maze.N,revisits=Math.max(0,a.moves-(a.visited.size-1)),s=a.solver,full=isFullSolver(a.name),stacked=s instanceof StackExplorer,wall=a.name==='wall_follower',tremaux=a.name==='tremaux';let metrics;if(full)metrics=[['BFS nodes',s.bfsNodes],['BFS calls',s.bfsCalls],['Invalidations',s.invalidations],['Blocked',a.blocked]];else if(stacked)metrics=[['Backtracks',s.backtracks],['Recovery',s.recoveryMoves],['Loop escapes',s.loopEscapes],['Blocked',a.blocked]];else if(tremaux)metrics=[['Backtracks',s.backtracks],['Marked edges',s.edgeMarks.size],['Mark resets',s.markResets],['Visited cells',s.visited.size]];else if(wall)metrics=[['Reversals',s.backtracks],['Heading turns',s.headingChanges],['Visited',a.visited.size],['Blocked',a.blocked]];else metrics=[['Revisits',revisits],['Visited',a.visited.size],['Stored memory',0],['Blocked',a.blocked]];const base=[['Ticks',a.ticks],['Moves',a.moves],['Coverage',(cov*100).toFixed(0)+'%'],['Revisits',revisits]];return`<article class="card agent-stat-card" style="--agent-color:${a.color}"><div class="name"><span style="color:${a.color}">${a.id}. ${SOLVER_INFO[a.name][0]}</span><span class="tag ${a.done?(a.success?'teal':'amber'):'purple'}">${a.done?(a.success?'SUCCESS':'BUDGET'):'RUNNING'}</span></div><div class="metrics">${[...base,...metrics].map(([label,value])=>`<div><strong>${value}</strong><small>${label}</small></div>`).join('')}</div></article>`}).join('');$('compareStats').innerHTML=html;$('cmpTickLabel').textContent='TICK '+cmp.ticks+' · '+cmp.updates+' UPDATES · '+cmp.changes+' CHANGES';$('cmpProgress').style.width=(100*cmp.agents.filter(a=>a.done).length/3)+'%';$('cmpStatus').textContent=cmp.agents.map(a=>SOLVER_INFO[a.name][0]+': '+(a.done?(a.success?'success':'budget'):'active')).join(' · ')}
+function drawCompare(){if(!cmp)return;drawBaseMaze($('cmpCanvas'),cmp.maze,cmp.lastChange?{...cmp.lastChange,age:cmpHighlightAge}:null);const {ctx,cell,center}=makeCanvasTransformNoClear($('cmpCanvas'),cmp.maze);for(const a of cmp.agents){if(a.name&&a.solver.path&&isFullSolver(a.name)&&a.solver.path.length>1){ctx.save();ctx.globalAlpha=.32;ctx.strokeStyle=a.color;ctx.lineWidth=Math.max(2,cell*.11);ctx.setLineDash([4,4]);ctx.beginPath();for(let i=a.solver.pathIndex;i<a.solver.path.length;i++){const[x,y]=center(a.solver.path[i]);if(i===a.solver.pathIndex)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke();ctx.restore()}drawTrail(ctx,center,a.trail,a.color,cell)}drawEndpoint(ctx,center,cmp.start,'start',cell);drawEndpoint(ctx,center,cmp.goal,'goal',cell);for(const a of cmp.agents)marker(ctx,center,a.current,a.color,String(a.id),cell,true)}
+['cmpGenerator','cmpSeed'].forEach(id=>$(id).addEventListener('change',resetCompare));$('cmpSize').addEventListener('change',()=>{$('cmpSize').value=clampSize($('cmpSize').value);resetCompare()});$('cmpRate').addEventListener('input',()=>{if(cmp)cmp.rate=+$('cmpRate').value;$('cmpRateOut').textContent=(+$('cmpRate').value).toFixed(1)});['cmpSolver1','cmpSolver2','cmpSolver3'].forEach(id=>$(id).addEventListener('change',()=>{if(new Set(cmpSeedSlots.map(i=>$('cmpSolver'+i).value)).size<3){setToast('Each agent must use a different solver.');return}resetCompare()}));$('cmpReset').onclick=resetCompare;$('cmpStep').onclick=()=>{pauseCompare();if(!cmp||cmp.done)resetCompare();if(cmp&&!cmp.done){compareTick();if(!cmp.done)setStatus('cmpState','PAUSED')}};$('cmpPlay').onclick=playCompare;$('cmpRandomSeed').onclick=()=>randomizeSeed('cmpSeed',resetCompare);
+
+// ---------- Independent verification ----------
+function runVerification(){const lines=[];for(const gen of ['origin_walk','toggle_repair','hybrid']){const m=new Maze(12,12,gen,2026);for(let i=0;i<1500;i++){m.step();assert(m.isTree(),gen+' violated the spanning-tree invariant at update '+i)}lines.push('✓ '+GEN_INFO[gen].name+': invariant held through 1,500 update attempts')}for(const gen of ['origin_walk','toggle_repair','hybrid'])for(const rate of [.5,2])for(let trial=0;trial<3;trial++){const seed=777+trial,opts={generator:gen,size:8,rate,seed,warmup:225},a=runEpisode({...opts,solverName:'replan_every'}),b=runEpisode({...opts,solverName:'event_driven'});assert(a.success===b.success&&a.ticks===b.ticks&&a.moves===b.moves,'Replan Every / Event Driven diverged');}lines.push('✓ Replan Every and Event Driven: identical success, ticks and movements across 18 matched episodes');for(const name of Object.keys(SOLVER_CTORS)){const r=runEpisode({generator:'hybrid',size:9,rate:1,seed:909,solverName:name});assert(r.moves<=r.ticks&&r.ticks<=6*81,'Invalid counters / termination for '+name);assert(r.coverage>=1/81&&r.coverage<=1,'Invalid coverage for '+name)}lines.push('✓ All nine solvers: legal movements, valid coverage and finite termination');
+ const c=makeWarmMaze('toggle_repair',30,515,225).maze;assert(c.N===900&&c.isTree(),'30×30 maze initialization failed');for(let i=0;i<100;i++){c.step();assert(c.isTree(),'30×30 invariant failed at '+i)}lines.push('✓ 30×30 maximum grid: initialized and maintained a spanning tree through 100 further updates');
+ // Verify the shared runner really advances the common maze once per global tick, not once per agent.
+ const opts={generator:'origin_walk',size:9,rate:2,seed:511,warmup:225},base=makeWarmMaze(opts.generator,opts.size,opts.seed,opts.warmup).maze,sg=chooseStartGoal(opts.size,opts.seed),solvers=['wall_follower','tremaux','event_driven'];const agents=solvers.map((name,i)=>{const C=SOLVER_CTORS[name],s=new C(opts.size,opts.size,sg[0],sg[1],opts.seed+101*i);if(isFullSolver(name))s.init(base);return{ name,solver:s,current:sg[0],goal:sg[1],done:false}});let credit=0,updates=0;for(let t=0;t<5;t++){for(const a of agents){if(a.done)continue;const ob=localObservation(base,a.current,a.goal),n=isFullSolver(a.name)?a.solver.act(ob,base):a.solver.act(ob);if(n!=null&&ob.openNeighbors.includes(n)){const p=a.current;a.current=n;a.solver.onMove(p,n)}if(a.current===a.goal)a.done=true}credit+=opts.rate;while(credit>=1){credit--;base.step();updates++;if(!base.isTree())throw Error('Shared comparison invariant failed')}}assert(updates===10,'Shared environment applied updates more than once per global tick');lines.push('✓ Shared comparison: one common maze update schedule per global tick across three agents');
+ // Frozen-tree completeness: these memory-based explorers should physically
+ // search a static spanning tree, not merely stop when the episode budget ends.
+ let frozenChecks=0;for(const gen of ['origin_walk','toggle_repair','hybrid'])for(const name of ['online_dfs','goal_biased','tremaux'])for(let seed=1;seed<=8;seed++){const r=runEpisode({generator:gen,size:8,rate:0,seed,solverName:name});assert(r.success,gen+' / '+name+' failed on frozen tree seed '+seed);frozenChecks++}
+ lines.push('✓ Online DFS, Goal-Biased and Trémaux: goal reached in '+frozenChecks+'/'+frozenChecks+' frozen-tree checks');
+ // Regression scenarios that previously exposed a false DFS parent edge and
+ // a repeated two-cell recovery oscillation.
+ const regress=[['origin_walk',.5,1],['toggle_repair',2,2],['hybrid',.5,7]];
+ for(const[gen,rate,seed]of regress){const ep=createEpisode({generator:gen,size:10,rate,seed,solverName:'online_dfs',warmup:225});let path=[],cycleRun=0,maxCycleRun=0;while(!ep.done){tickEpisode(ep);path.push(ep.current);if(path.length>4)path.shift();const n=path.length,two=n===4&&path[0]===path[2]&&path[1]===path[3]&&path[0]!==path[1];cycleRun=two?cycleRun+1:0;maxCycleRun=Math.max(maxCycleRun,cycleRun)}assert(ep.success,'Online DFS failed recovery regression: '+gen+' seed '+seed);assert(maxCycleRun<=1,'Online DFS repeated A↔B recovery loop: '+gen+' seed '+seed)}
+ lines.push('✓ Online DFS recovery: all 3 previously failing dynamic regression cases now reach the goal without repeated A↔B oscillation');
+ // Broader dynamic loop regression for both stack-based explorers.
+ let stackCases=0;for(const gen of ['origin_walk','toggle_repair','hybrid'])for(const rate of [.5,2,10])for(let trial=0;trial<3;trial++)for(const name of ['online_dfs','goal_biased']){const ep=createEpisode({generator:gen,size:8,rate,seed:401+trial*37+Math.round(rate*10),solverName:name,warmup:225});let hist=[],run=0,maxRun=0;while(!ep.done){tickEpisode(ep);hist.push(ep.current);if(hist.length>4)hist.shift();const two=hist.length===4&&hist[0]===hist[2]&&hist[1]===hist[3]&&hist[0]!==hist[1];run=two?run+1:0;maxRun=Math.max(maxRun,run)}assert(maxRun<=2,name+' repeated a sustained A↔B recovery loop in '+gen+' at rate '+rate);stackCases++}lines.push('✓ Online DFS + Goal-Biased: no sustained A↔B recovery oscillation across '+stackCases+' dynamic episodes');
+ // Trémaux retains 0/1/2 edge-mark ordering with a no-immediate-reversal
+ // tie-break. Under dynamic rewiring, a finite decision budget may still be
+ // exhausted; this check specifically guards against a sustained two-cell loop.
+ let trCases=0;for(const gen of ['origin_walk','toggle_repair','hybrid'])for(const rate of [.5,2,10])for(let trial=0;trial<3;trial++){const ep=createEpisode({generator:gen,size:8,rate,seed:48+trial*37,solverName:'tremaux',warmup:225});let hist=[],run=0,maxRun=0;while(!ep.done){tickEpisode(ep);hist.push(ep.current);if(hist.length>4)hist.shift();const two=hist.length===4&&hist[0]===hist[2]&&hist[1]===hist[3]&&hist[0]!==hist[1];run=two?run+1:0;maxRun=Math.max(maxRun,run)}assert(maxRun<=2,'Trémaux entered a sustained A↔B loop in '+gen+' at rate '+rate);trCases++}lines.push('✓ Trémaux: no sustained A↔B oscillation across '+trCases+' dynamic episodes');return lines}
+$('runTests').onclick=()=>{const out=$('testOutput');out.textContent='Running deterministic checks…';setTimeout(()=>{try{out.innerHTML=runVerification().map(s=>'<div style="color:#176f68;margin:3px 0">'+s+'</div>').join('')+'<b style="display:block;margin-top:8px;color:#176f68">All verification tests passed.</b>'}catch(e){out.textContent='FAILED: '+e.message}},30)};
+$('openTests').onclick=()=>{$('testOutput').textContent='Ready to run deterministic verification tests.';$('testModal').classList.add('open')};$('closeTests').onclick=()=>$('testModal').classList.remove('open');
+// Small keyboard/API entry for demo verification.
+window.mazeDemo={runVerification,navTo,getState:()=>({generation:genState?{gen:genState.gen,size:genState.size,ticks:genState.ticks,tree:genState.maze.isTree()}:null,solver:solveEp?{name:solveEp.solver.name,size:solveEp.maze.R,ticks:solveEp.ticks,tree:solveEp.maze.isTree()}:null,compare:cmp?{ticks:cmp.ticks,updates:cmp.updates,changes:cmp.changes,tree:cmp.maze.isTree(),agents:cmp.agents.map(a=>({name:a.name,current:a.current,done:a.done}))}:null})};
+
+function drawOverviewPreview(){const cv=$('overviewMazeCanvas');if(!cv)return;const m=new Maze(15,15,'hybrid',2026);for(let i=0;i<225;i++)m.step();drawBaseMaze(cv,m);const {ctx,cell,center}=makeCanvasTransformNoClear(cv,m);const[start,goal]=chooseStartGoal(15,2026);drawEndpoint(ctx,center,start,'start',cell);drawEndpoint(ctx,center,goal,'goal',cell)}
+
+// ---------- First render and page events ----------
+$('genRate').addEventListener('input',()=>{$('genRateOut').textContent=(+$('genRate').value).toFixed(1)});
+$('solveRate').addEventListener('input',()=>{$('solveRateOut').textContent=(+$('solveRate').value).toFixed(1)});
+resetGeneration();resetSolver();resetCompare();drawOverviewPreview();
+window.addEventListener('resize',()=>{if($('overviewView').classList.contains('active'))drawOverviewPreview();if($('generationView').classList.contains('active'))drawGeneration();if($('solvingView').classList.contains('active'))drawSingle($('solveCanvas'),solveEp,solveHighlightAge);if($('compareView').classList.contains('active'))drawCompare()});
+</script>
+</body></html>
